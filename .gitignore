@@ -1,0 +1,37 @@
+# Editor / OS noise
+.vscode/
+.idea/
+*.swp
+*.swo
+Thumbs.db
+.DS_Store
+
+# WorkBuddy internal workspace data (project memory, agent notes)
+.workbuddy/
+
+# Rust
+src-tauri/target/
+src-tauri/gen/
+**/*.rs.bk
+Cargo.lock.bak
+
+# Python / dev helpers
+__pycache__/
+*.pyc
+_fix_icon.py
+
+# VSR runtime DLLs - these are not ours to redistribute, downloaded by user
+# from NVIDIA / DLSS5 leak. Keep them out of version control so the repo
+# stays small and license-clean. Users drop them next to the exe.
+rtx_vsr_host.dll
+nvngx_vsr.dll
+
+# Built artifacts (we publish via GitHub Releases, not git)
+vsr-image-upscale.exe
+*.exe
+*.zip
+
+# Logs from runtime and self-test
+vsr_run.log
+selftest.log
+*.log

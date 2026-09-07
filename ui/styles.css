@@ -1,0 +1,225 @@
+:root {
+  --bg: #14151a;
+  --panel: #1b1c23;
+  --panel-2: #23242c;
+  --line: #2e303a;
+  --text: #e7e7ea;
+  --muted: #8b8d98;
+  /* NVIDIA brand green */
+  --accent: #76b900;
+  --accent-hover: #8fce17;
+  --accent-soft: #1f3814;
+  --accent-soft-2: #2a4818;
+  --good: #76b900;
+  --bad: #e27b7b;
+  --radius: 10px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font: 13px/1.6 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  overflow: hidden;
+}
+
+.app { display: flex; flex-direction: column; height: 100vh; }
+
+/* ---------- top bar ---------- */
+.topbar {
+  display: flex; align-items: center; gap: 12px;
+  padding: 0 16px; height: 52px; flex: 0 0 52px;
+  border-bottom: 1px solid var(--line);
+}
+.topbar b { font-size: 14px; font-weight: 500; margin-right: 4px; }
+.topbar-spacer { flex: 1; }
+.badge {
+  font-size: 12px; padding: 3px 10px; border-radius: 999px;
+  border: 1px solid var(--line); color: var(--muted);
+}
+.badge-ok { color: var(--good); border-color: #2c4a2c; background: #172417; }
+.badge-bad { color: var(--bad); border-color: #4a2c2c; background: #241717; }
+.badge-wait { color: var(--muted); }
+
+/* ---------- buttons ---------- */
+button {
+  font: inherit; color: var(--text);
+  background: transparent; border: 1px solid var(--line);
+  border-radius: 8px; padding: 6px 14px; cursor: pointer;
+}
+button:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button.primary {
+  background: var(--accent); color: #ffffff; border-color: var(--accent);
+  font-weight: 600; padding: 10px; margin-top: auto;
+}
+button.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+/* ---------- workspace ---------- */
+.workspace { flex: 1; display: flex; min-height: 0; }
+
+#stage {
+  flex: 1; position: relative; overflow: hidden;
+  background: #101116; outline: none;
+  display: flex; align-items: center; justify-content: center;
+  /* Stop the webview from initiating an internal image drag on pointerdown.
+     Tauri otherwise mis-fires this as DragDropEvent::Enter and shows the
+     drop dashed border during normal left-click holds. */
+  user-select: none; -webkit-user-select: none;
+}
+#stage * { -webkit-user-drag: none; user-drag: none; }
+#stage.drop-active::after {
+  content: ""; position: absolute; inset: 8px;
+  border: 2px dashed var(--accent); border-radius: 12px; pointer-events: none;
+}
+
+/* Two always-loaded image layers. The browser decodes each exactly once;
+   we just flip opacity to switch what's on screen - no src swap, no re-decode,
+   so even at 8K the toggle stays instant. */
+.layer {
+  position: absolute; top: 0; left: 0;
+  transform-origin: 0 0; image-rendering: auto;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 60ms linear;
+  pointer-events: none;
+}
+.layer.ready { visibility: visible; }
+
+#orig-mask {
+  position: absolute; inset: 0;
+  overflow: hidden;
+  display: none;
+  pointer-events: none;
+}
+
+/* Quick mode: the VSR layer stays fully opaque as the base and only the
+   original (painted on top) fades in and out.
+   Crossfading BOTH layers would leave them semi-transparent mid-transition,
+   letting the dark stage background bleed through - that reads as a black
+   flash every time you press to compare. Keeping the base at opacity 1 means
+   total coverage is always 1, so no background is ever visible. */
+#stage.mode-quick #vsr-img.ready { opacity: 1; }
+#stage.mode-quick.holding-orig #vsr-img.ready { opacity: 1; }
+#stage.mode-quick #orig-img.ready { opacity: 0; }
+#stage.mode-quick.holding-orig #orig-img.ready { opacity: 1; }
+
+/* Split mode: both layers opaque; the mask width controls the comparison. */
+#stage.mode-split #vsr-img.ready { opacity: 1; }
+#stage.mode-split #orig-img.ready { opacity: 1; }
+
+#empty {
+  position: absolute; inset: 0; display: flex;
+  flex-direction: column; align-items: center; justify-content: center;
+  gap: 6px; color: var(--muted); pointer-events: none;
+}
+#empty strong { font-size: 14px; font-weight: 500; color: #b9bbc4; }
+#empty small { font-size: 12px; }
+
+/* ---------- split compare: minimalist ---------- */
+#split {
+  position: absolute; top: 0; bottom: 0;
+  width: 14px; transform: translateX(-50%);
+  display: none; cursor: col-resize; z-index: 5;
+  pointer-events: auto;
+}
+.split-line {
+  position: absolute; left: 50%; top: 0; bottom: 0; width: 1px;
+  transform: translateX(-50%);
+  background: rgba(255,255,255,.85);
+  box-shadow: 0 0 4px rgba(0,0,0,.6);
+  pointer-events: none;
+}
+.split-dot {
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: 8px; height: 8px;
+  background: rgba(255,255,255,.92);
+  border-radius: 50%;
+  box-shadow: 0 0 4px rgba(0,0,0,.6), 0 0 0 2px rgba(118,185,0,.55);
+  pointer-events: none;
+}
+
+.tag {
+  position: absolute; top: 12px; font-size: 12px; padding: 3px 9px;
+  border-radius: 5px; background: rgba(0,0,0,.62); display: none;
+}
+#tag-l { left: 12px; }
+#tag-r { right: 12px; color: var(--good); border: 1px solid rgba(118,185,0,.4); }
+
+/* ---------- side panel ---------- */
+.panel {
+  width: 288px; flex: 0 0 288px; display: flex; flex-direction: column;
+  gap: 18px; padding: 18px 16px;
+  background: var(--panel); border-left: 1px solid var(--line);
+  overflow-y: auto;
+}
+.block { display: flex; flex-direction: column; gap: 8px; }
+
+/* Distinct section heading: bright text + accent bar + underline divider
+   so it never blends with body text. */
+.block h2 {
+  margin: 0 0 4px 0;
+  font-size: 13px; font-weight: 600;
+  color: var(--text);
+  letter-spacing: .04em;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; gap: 8px;
+}
+.block h2::before {
+  content: "";
+  width: 3px; height: 13px;
+  background: var(--accent);
+  border-radius: 1px;
+  flex: 0 0 auto;
+}
+.muted { color: var(--muted); }
+.mono { font-family: "Cascadia Mono", Consolas, monospace; font-size: 12px; }
+.small { font-size: 11px; word-break: break-all; }
+#source-name { font-size: 12px; word-break: break-all; }
+
+.seg { display: flex; gap: 6px; }
+.seg-btn { flex: 1; padding: 7px 0; text-align: center; }
+.seg-btn.active {
+  background: var(--accent-soft); border-color: var(--accent); color: var(--accent-hover);
+}
+
+select, input[type="text"] {
+  font: inherit; color: var(--text); background: var(--panel-2);
+  border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; width: 100%;
+}
+input[type="text"]:focus, select:focus { outline: none; border-color: var(--accent); }
+
+/* The hidden attribute must win over display:flex. */
+.jpeg-row { display: flex; flex-direction: column; gap: 6px; }
+.jpeg-row[hidden] { display: none !important; }
+.jpeg-row label { font-size: 12px; color: var(--muted); }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+/* ---------- status bar ---------- */
+.statusbar {
+  display: flex; align-items: center; gap: 14px;
+  padding: 0 16px; height: 40px; flex: 0 0 40px;
+  border-top: 1px solid var(--line); font-size: 12px; color: var(--muted);
+}
+#view-switch { position: relative; display: flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; }
+#view-switch button {
+  position: relative; z-index: 1;
+  border: none; background: transparent; border-radius: 999px;
+  padding: 3px 12px; font-size: 12px; color: var(--muted);
+  transition: color .16s;
+}
+/* White text on the green pill - high contrast in both webview themes. */
+#view-switch button.active { color: #ffffff; font-weight: 600; }
+#view-thumb {
+  position: absolute; top: 2px; left: 0; height: calc(100% - 4px);
+  background: var(--accent); border-radius: 999px;
+  transition: left .16s, width .16s;
+  z-index: 0;
+}
+#status { margin-left: auto; }
+#status.error { color: var(--bad); }

@@ -1,0 +1,25 @@
+[package]
+name = "vsr-image-upscale"
+version = "1.0.0"
+description = "RTX VSR image upscaler (Tauri v2)"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = "=2.6.3"
+
+[dependencies]
+tauri = "=2.11.5"
+tauri-plugin-dialog = "=2.7.3"
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.151"
+image = { version = "=0.25.10", default-features = false, features = ["png", "jpeg", "webp", "bmp", "tiff"] }
+libloading = "=0.8.9"
+base64 = "=0.22.1"
+
+[profile.release]
+opt-level = 2
+# Shrink the shipped binary: whole-program LTO, single codegen unit for
+# better inlining, and strip debug symbols.
+lto = true
+codegen-units = 1
+strip = true

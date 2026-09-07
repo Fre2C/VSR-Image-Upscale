@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN" data-page-node-id="L8sNk9GPF2sa1n6qCDvycA">
+<head data-page-node-id="2cAmBqWvSDFHYKGgzhsbs9">
+<meta charset="UTF-8" data-page-node-id="PNXpNCKJbEGgQHQODxIj6e" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" data-page-node-id="qK353ZKDFngorUpli9CUIp" />
+<title>RTX VSR 图片放大</title>
+<link rel="stylesheet" href="styles.css" data-page-node-id="V3G4M7XA2LJDjay76oj1hd" />
+</head>
+<body data-page-node-id="XAMKt2vWoEQtAmldCfz7YW">
+<main class="app" data-page-node-id="vCNb89BnrDe0pMXtwVcmkd">
+  <header class="topbar" data-page-node-id="EqAcpMmeBI9xGt5MTu8P74">
+    <b data-page-node-id="MHUqonvkt4qe0VTFYdGjtX">RTX VSR 图片放大</b>
+    <span id="gpu" class="badge badge-wait" data-page-node-id="zoDqQQ60SS1SDeCZ6zeFAE">检测中…</span>
+    <div class="topbar-spacer" data-page-node-id="NBIA7ZU6eXjApPihCWdWg5"></div>
+    <button id="open" class="ghost" data-page-node-id="8DTNFKIviPIAKqmlQYIcjp">导入图片</button>
+    <button id="paste" class="ghost" data-page-node-id="g28Vl4yYBWCHDzB0cuAaG9">粘贴图片</button>
+    <button id="clear" class="ghost" disabled title="清除当前图片" data-page-node-id="YK5C89ltUGIpWQhOCrFdnr">清除</button>
+  </header>
+
+  <section class="workspace" data-page-node-id="MovCQTB9LPSy9oIzFaP1xq">
+    <div id="stage" tabindex="0" data-page-node-id="qefM1II0T9bGzQou9dw4Ld">
+      <img id="vsr-img" class="layer" draggable="false" alt="" data-page-node-id="YyyoMm7F1nSq8XJSC0MW9d" />
+      <div id="orig-mask" data-page-node-id="TTCRDNX2KGZHBRWV2KIdul"><img id="orig-img" class="layer" draggable="false" alt="" data-page-node-id="bVcWM6a52QWlXL1h5AGz5X" /></div>
+      <div id="empty" data-page-node-id="VpOHOeMXRwCQylgm1BByRP"><strong data-page-node-id="ja89YCqnzv0KfW6rZF4K0X">拖入、粘贴或导入图片</strong><small data-page-node-id="rFRF5qmw66L6dzUPZpwxpX">支持 PNG / JPG / WebP / BMP / TIFF</small></div>
+      <div id="split" aria-label="分割线" data-page-node-id="4p59pGPABsAs1mkgtUQSS9">
+        <div class="split-line" data-page-node-id="llabxZB4ilUVHsTCd7B8wc"></div>
+        <div class="split-dot" aria-hidden="true" data-page-node-id="Xeo2X7ZA6c5IypzHVhCMOX"></div>
+      </div>
+      <span id="tag-l" class="tag" data-page-node-id="UtiXlJNEGLoCn0HD1c0Drg">原图</span>
+      <span id="tag-r" class="tag tag-vsr" data-page-node-id="kfHOAH1nJuUVjA4fePUeVP">VSR</span>
+    </div>
+
+    <aside class="panel" data-page-node-id="pB3OlgBt0S3jnnJQKhcGzD">
+      <section class="block" data-page-node-id="cTpxyHouKH3o5JfyCPgOmk">
+        <h2 data-page-node-id="9bs4BE6pvHPt5a2gYyCSNM">原始文件</h2>
+        <div id="source-name" class="muted" data-page-node-id="RRkxQjHuDEXcTmEpXguKOY">未选择</div>
+        <div id="source-size" class="muted mono" data-page-node-id="jg2QsEWeUJzbUhrSWKTUFn"></div>
+      </section>
+
+      <section class="block" data-page-node-id="F2v1niOvsIsZvUplvpk8UT">
+        <h2 data-page-node-id="2hqfmKPyexERG1nXPRFBSV">放大倍数</h2>
+        <div class="seg" id="scale-seg" data-page-node-id="3UJWhaftcGTmoCQjwqV2tt">
+          <button class="seg-btn" data-scale="1" data-page-node-id="FbzAenQF0qbngLwBMSKKpo">X1</button>
+          <button class="seg-btn active" data-scale="2" data-page-node-id="5KHEeWEp17TRSl87GokAtL">X2</button>
+          <button class="seg-btn" data-scale="4" data-page-node-id="N4Pl3wrBhZyylrxR327Wm9">X4</button>
+        </div>
+        <div id="out-size" class="muted mono" data-page-node-id="RU55kW4mmfl3KDlkDKca7I"></div>
+      </section>
+
+      <section class="block" data-page-node-id="PtIXiCfXzgE8jQgkyLOnol">
+        <h2 data-page-node-id="fW5C36wAmTIIxgIPwc3p0q">质量档</h2>
+        <select id="quality" data-page-node-id="EFBCfG5FjQbMxZGWCBS9hf">
+          <option value="0" data-page-node-id="FDm5ZrBAcxfIXatifBsVUf">0 · 最快</option>
+          <option value="1" data-page-node-id="hz7xuxkNDlXORVlpPemSla">1</option>
+          <option value="2" data-page-node-id="GOw3phc1H7GCsRPefVNkIz">2</option>
+          <option value="3" data-page-node-id="4eGh3vsaCfFuGeIzwKUYtf">3</option>
+          <option value="4" selected data-page-node-id="jV5ad2p4lJX4span3c57BM">4 · 最高画质</option>
+        </select>
+      </section>
+
+      <section class="block" data-page-node-id="DhcnlOwbEwF0XJXBIocLxO">
+        <h2 data-page-node-id="X4oFdaSZhTH3Zem8QKSyXl">输出文件名后缀</h2>
+        <input id="suffix" type="text" value="_vsr_x2" spellcheck="false" data-page-node-id="OK5qKvFg9wTJ1RQDnWHjQQ" />
+        <small class="muted" data-page-node-id="TYfsOX7t0Yl7we8s8VAQje">保存为「原文件名 + 后缀」</small>
+      </section>
+
+      <section class="block" data-page-node-id="s6lr3pDFMV1GulIecx0aFx">
+        <h2 data-page-node-id="J8oWQGFJQq5Vl4BwapWFol">输出格式</h2>
+        <div class="seg" id="format-seg" data-page-node-id="ttsQaALNuU9wmRm5KBDK9w">
+          <button class="seg-btn active" data-format="png" data-page-node-id="MHEo0opKGpYCHI6CtI17Hr">PNG</button>
+          <button class="seg-btn" data-format="jpg" data-page-node-id="EEr7MRk0ZC2hjbwKVgTZRC">JPG</button>
+        </div>
+        <div id="jpeg-wrap" class="jpeg-row" hidden data-page-node-id="OniGAPkQTrUpmuix1raqlF">
+          <label for="jpeg-quality" data-page-node-id="DMMKM5MFEQmkeGWMpj3HDf">JPG 画质 <span id="jpeg-quality-val" class="mono" data-page-node-id="NR3Osg8frDvoArFjEqalNX">98</span></label>
+          <input id="jpeg-quality" type="range" min="60" max="100" step="1" value="98" data-page-node-id="paQV6IA3CWI7oCOb3apvrq" />
+        </div>
+      </section>
+
+      <section class="block grow" data-page-node-id="GAyTSOovCqwjPBpuASwsRx">
+        <h2 data-page-node-id="eHafNYLAQaZkQRdioOPIPp">输出文件</h2>
+        <div id="dest-preview" class="muted mono small" data-page-node-id="2FVPG8Gcg4Jpu1BSqJRHfx">—</div>
+      </section>
+
+      <button id="export" class="primary" disabled data-page-node-id="ROf5SIM8TtMaopuRyhGrP6">导出</button>
+    </aside>
+  </section>
+
+  <footer class="statusbar" data-page-node-id="I8Jy8VZOXPAz9eSAAGrmDY">
+    <div id="view-switch" data-page-node-id="p1LrZk1AfZkyq3lbAGbPtr">
+      <span id="view-thumb" data-page-node-id="yBvSXYK01S3hCBVH0NN3ft"></span>
+      <button class="view-opt active" data-view="quick" data-page-node-id="lYDtF83QriQFWie1MYK5kJ">快速预览</button>
+      <button class="view-opt" data-view="split" data-page-node-id="mPieB1U0b7LgaEuTCMbFcr">分屏对比</button>
+    </div>
+    <span id="hint" data-page-node-id="7DePnEoYKI9F5ZPkh6N4DY">快速预览 · 按住左键查看原图 · 滚轮缩放 · 中键 / 右键拖动</span>
+    <span id="status" class="spacer" data-page-node-id="EKAN7ItO9H6qCUr05qC6J6">就绪</span>
+  </footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
