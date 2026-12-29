@@ -514,13 +514,15 @@ $('export').onclick = async () => {
   setStatus('正在导出…');
   try {
     const saved = await invoke('export', {
-      source: state.source,
-      scale: state.scale,
-      quality: state.quality,
-      format: state.format,
-      suffix: currentSuffix(),
-      destination,
-      jpegQuality: state.jpegQuality,
+      args: {
+        source: state.source,
+        scale: state.scale,
+        quality: state.quality,
+        format: state.format,
+        suffix: currentSuffix(),
+        destination,
+        jpegQuality: state.jpegQuality,
+      },
     });
     setStatus(`已保存：${saved}`);
   } catch (e) {
